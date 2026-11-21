@@ -1,0 +1,18 @@
+[package]
+name = "falcon"
+version = "0.1.0"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# "unstable" : plusieurs webviews dans une même fenêtre (interface + page web).
+tauri = { version = "2", features = ["unstable"] }
+tauri-plugin-updater = "2"
+serde_json = "1" # requis par la section "plugins" de tauri.conf.json
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true

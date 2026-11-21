@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A9BF5"/><stop offset="1" stop-color="#1642A0"/></linearGradient>
+    <linearGradient id="head" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#CFDAE8"/></linearGradient>
+    <linearGradient id="beak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD166"/><stop offset="1" stop-color="#F08A00"/></linearGradient>
+    <linearGradient id="hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22335A"/><stop offset="1" stop-color="#101B33"/></linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD166"/><stop offset="1" stop-color="#F4A300"/></linearGradient>
+  </defs>
+  <path fill="url(#bg)" d="M 64 8 L 192 8 C 223 8 248 33 248 64 L 248 192 C 248 223 223 248 192 248 L 64 248 C 33 248 8 223 8 192 L 8 64 C 8 33 33 8 64 8 Z"/>
+  <path fill="url(#head)" d="M 66 248 C 54 200 42 146 62 104 C 80 66 120 44 158 54 C 178 60 194 74 202 92 C 224 98 238 118 232 150 C 224 136 212 130 196 132 C 190 150 174 162 158 168 C 146 190 152 222 172 248 Z"/>
+  <path fill="url(#beak)" d="M 200 90 C 224 97 239 118 232 151 C 224 136 212 130 195 132 C 199 118 201 104 200 90 Z"/>
+  <path fill="url(#hood)" d="M 202 92 C 194 74 178 60 158 54 C 120 44 80 66 62 104 C 52 126 50 152 54 178 C 76 152 104 134 136 126 C 146 142 150 158 150 174 C 166 160 175 142 178 124 C 187 121 194 116 199 110 Z"/>
+  <path fill="url(#ring)" d="M 175 103 C 175 111 168 118 160 118 C 152 118 145 111 145 103 C 145 95 152 88 160 88 C 168 88 175 95 175 103 Z"/>
+  <path fill="#0B1326" d="M 170 103 C 170 109 166 113 160 113 C 154 113 150 109 150 103 C 150 97 154 93 160 93 C 166 93 170 97 170 103 Z"/>
+</svg>

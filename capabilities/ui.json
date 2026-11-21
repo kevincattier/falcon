@@ -1,0 +1,19 @@
+{
+  "identifier": "ui",
+  "description": "Droits de la webview d'interface (barre de titre + barre d'adresse). La webview \"content\" n'en a aucun.",
+  "webviews": ["ui"],
+  "permissions": [
+    "core:event:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-internal-toggle-maximize",
+    "core:window:allow-close",
+    "allow-navigate",
+    "allow-go-back",
+    "allow-go-forward",
+    "allow-reload",
+    "allow-check-update",
+    "allow-install-update"
+  ]
+}

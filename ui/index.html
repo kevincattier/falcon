@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Falcon</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="main.js" defer></script>
+  </head>
+  <body>
+    <!-- Barre de titre : zone de glissement + boutons de fenêtre -->
+    <header class="titlebar" data-tauri-drag-region="deep">
+      <img class="logo" src="logo.svg" alt="" />
+      <span class="title" id="title">Falcon</span>
+      <button id="update" hidden>Mettre à jour</button>
+      <div class="caption">
+        <button id="minimize" aria-label="Réduire">&#xE921;</button>
+        <button id="maximize" aria-label="Agrandir">&#xE922;</button>
+        <button id="close" aria-label="Fermer">&#xE8BB;</button>
+      </div>
+    </header>
+
+    <!-- Barre d'adresse -->
+    <form class="toolbar" id="toolbar">
+      <button type="button" id="back" aria-label="Page précédente">&#xE72B;</button>
+      <button type="button" id="forward" aria-label="Page suivante">&#xE72A;</button>
+      <button type="button" id="reload" aria-label="Actualiser">&#xE72C;</button>
+      <input
+        id="address"
+        type="text"
+        spellcheck="false"
+        autocomplete="off"
+        placeholder="Rechercher ou saisir une adresse"
+        aria-label="Adresse"
+      />
+    </form>
+  </body>
+</html>
