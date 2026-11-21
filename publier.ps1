@@ -21,8 +21,9 @@ $utf8 = New-Object System.Text.UTF8Encoding $false
 function Check([string]$step) { if ($LASTEXITCODE) { throw "Échec : $step" } }
 
 if (-not (Test-Path $key)) { throw "Clé de signature introuvable : $key" }
-gh release view $tag --repo $repo *> $null
-if (-not $LASTEXITCODE) { throw "La version $tag est déjà publiée." }
+$published = gh release list --repo $repo --limit 1000 --json tagName --jq ".[].tagName"
+Check "gh release list"
+if ($published -contains $tag) { throw "La version $tag est déjà publiée." }
 
 # 1. Numéro de version (Cargo.toml fait foi) et dépendances à jour : c'est ici
 #    qu'arrivent les correctifs de sécurité de Tauri et de ses bibliothèques.
