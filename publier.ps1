@@ -4,8 +4,9 @@
 #   powershell -ExecutionPolicy Bypass -File .\publier.ps1 0.1.1
 #   powershell -ExecutionPolicy Bypass -File .\publier.ps1 0.1.2 "Correctif de sécurité Tauri"
 #
-# Étapes : numéro de version, dépendances à jour, installeur signé, commit + push,
-# puis publication de l'installeur et de latest.json (le fichier que Falcon consulte).
+# Étapes : numéro de version, dépendances à jour, installeurs signés (x64 et arm64),
+# commit + push, puis publication des installeurs et de latest.json (le fichier que
+# Falcon consulte).
 param(
     [Parameter(Mandatory)][ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version,
     [string]$Notes = "Mise à jour de sécurité et de stabilité."
@@ -32,27 +33,40 @@ $toml = [regex]::Replace($toml, '(?m)^version = ".*?"', "version = `"$Version`""
 [IO.File]::WriteAllText("$PSScriptRoot\Cargo.toml", $toml, $utf8)
 cargo update; Check "cargo update"
 
-# 2. Installeur signé avec la clé privée.
+# 2. Installeurs signés avec la clé privée : un pour les processeurs Intel/AMD (x64),
+#    un pour les processeurs ARM (arm64, par exemple Snapdragon). Chaque Falcon
+#    installé reçoit ensuite les mises à jour de son propre type de processeur.
 $env:TAURI_SIGNING_PRIVATE_KEY = $key
 $env:CI = "true" # aucune question interactive pendant le build
-cargo tauri build; Check "cargo tauri build"
-
-# 3. latest.json : version, signature et adresse de l'installeur.
 $target = (cargo metadata --format-version 1 --no-deps | ConvertFrom-Json).target_directory
-$bundle = Join-Path $target "release\bundle\nsis"
-$setup = "Falcon_${Version}_x64-setup.exe"
+$builds = @(
+    @{ rust = "x86_64-pc-windows-msvc";  arch = "x64";   updater = "windows-x86_64" }
+    @{ rust = "aarch64-pc-windows-msvc"; arch = "arm64"; updater = "windows-aarch64" }
+)
+$assets = @()
+$platforms = @{}
+foreach ($b in $builds) {
+    rustup target add $b.rust; Check "rustup target add $($b.rust)"
+    cargo tauri build --target $b.rust; Check "cargo tauri build ($($b.arch))"
+    $bundle = Join-Path $target "$($b.rust)\release\bundle\nsis"
+    $setup = "Falcon_${Version}_$($b.arch)-setup.exe"
+    $assets += "$bundle\$setup"
+    $platforms[$b.updater] = @{
+        signature = [IO.File]::ReadAllText("$bundle\$setup.sig")
+        url       = "https://github.com/$repo/releases/download/$tag/$setup"
+    }
+}
+
+# 3. latest.json : version, puis signature et adresse de chaque installeur.
 $latest = @{
     version   = $Version
     notes     = $Notes
     pub_date  = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
-    platforms = @{
-        "windows-x86_64" = @{
-            signature = [IO.File]::ReadAllText("$bundle\$setup.sig")
-            url       = "https://github.com/$repo/releases/download/$tag/$setup"
-        }
-    }
+    platforms = $platforms
 }
-[IO.File]::WriteAllText("$bundle\latest.json", ($latest | ConvertTo-Json -Depth 4), $utf8)
+$json = Join-Path $target "latest.json"
+[IO.File]::WriteAllText($json, ($latest | ConvertTo-Json -Depth 4), $utf8)
+$assets += $json
 
 # 4. Code source sur GitHub, puis publication de la version.
 if (git status --porcelain) {
@@ -60,7 +74,7 @@ if (git status --porcelain) {
     git commit -m "Falcon $Version"; Check "git commit"
 }
 git push origin HEAD; Check "git push"
-gh release create $tag "$bundle\$setup" "$bundle\latest.json" --repo $repo --title "Falcon $Version" --notes $Notes
+gh release create $tag $assets --repo $repo --title "Falcon $Version" --notes $Notes
 Check "gh release create"
 
 "Falcon $Version est publié : https://github.com/$repo/releases/tag/$tag"
